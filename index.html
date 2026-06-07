@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дигитален текстов анализатор</title>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f4f8; /* НОВ СВЕТЪЛ И МОДЕРЕН ФОН, КОЙТО СЪВПАДА С ЦВЕТОВЕТЕ ТИ */
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            margin-bottom: 50px;
+        }
+
+        .main-title {
+            text-align: center;
+            color: #0d6efd;
+            font-weight: bold;
+            margin-bottom: 40px;
+            font-size: 40px;
+        }
+
+        .analyzer-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .col-left {
+            flex: 1;
+            min-width: 320px;
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .col-right {
+            width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        textarea {
+            width: 100%;
+            height: 270px;
+            padding: 14px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover { background-color: #bb2d3b; }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #5c636a; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h6 {
+            margin: 0 0 8px 0;
+            color: #6c757d;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-number {
+            font-size: 35px;
+            font-weight: bold;
+        }
+
+        .top-word-card {
+            background-color: #198754; 
+            color: white;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .top-word-card h5 {
+            margin: 0 0 8px 0;
+            font-weight: normal;
+            font-size: 18px;
+            opacity: 0.85;
+        }
+
+        .top-word-value {
+            font-size: 32px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* API ДОКУМЕНТАЦИЯ (СВЕТЛИ СТИЛОВЕ) */
+        .api-container {
+            max-width: 1100px;
+            width: 100%;
+            background-color: #ffffff;
+            color: #333333;
+            border-radius: 8px;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .api-header h2 {
+            margin: 0 0 5px 0;
+            color: #0d6efd; 
+            font-size: 24px;
+        }
+
+        .api-header p {
+            margin: 0 0 25px 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .section-title {
+            color: #198754; 
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .project-desc {
+            color: #495057;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .api-functions {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .func-box {
+            background-color: #f8f9fa; 
+            padding: 18px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #0d6efd; 
+        }
+
+        .func-name {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 16px;
+            color: #0d6efd; 
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .func-desc {
+            color: #495057;
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .param-badge {
+            background-color: #fff;
+            border: 1px solid #ced4da;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #dc3545; 
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+        .param-badge span {
+            color: #6c757d;
+        }
+
+        .return-text {
+            font-size: 13px;
+            color: #198754; 
+            font-family: monospace;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+    </style>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const textAnalyzer = {
+                getStats: function(text) {
+                    let totalChars = text.length;
+                    
+                    let spacesArray = text.match(/ /g);
+                    let spaceCount = spacesArray ? spacesArray.length : 0;
+
+                    let wordCount = 0;
+                    if (text.trim() !== '') {
+                        let cleanWordsText = text.replace(/[.,!?]+/g, ' ');
+                        wordCount = cleanWordsText.trim().split(/\s+/).length;
+                    }
+
+                    let sentenceCount = 0;
+                    if (text.trim() !== '') {
+                        sentenceCount = text.split(/[.!?]+/).length - 1;
+                        if (sentenceCount === 0 && text.trim().length > 0) {
+                            sentenceCount = 1;
+                        }
+                    }
+
+                    return {
+                        characters: totalChars,
+                        spaces: spaceCount,
+                        words: wordCount,
+                        sentences: sentenceCount
+                    };
+                },
+
+                cleanText: function(text) {
+                    return text.replace(/\s+/g, ' ').trim();
+                },
+
+                getTopWord: function(text) {
+                    if (text.trim() === '') return '-';
+
+                    let cleanText = text.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, " ");
+                    let words = cleanText.trim().split(/\s+/);
+
+                    let wordCounts = {};
+                    let maxCount = 0;
+                    let mostFrequentWord = '-';
+
+                    words.forEach(word => {
+                        if (word.length > 3) {
+                            wordCounts[word] = (wordCounts[word] || 0) + 1;
+
+                            if (wordCounts[word] > maxCount) {
+                                maxCount = wordCounts[word];
+                                mostFrequentWord = word;
+                            }
+                        }
+                    });
+
+                    if (mostFrequentWord !== '-') {
+                        let suffix = (maxCount === 1) ? 'път' : 'пъти';
+                        return `${mostFrequentWord} (${maxCount} ${suffix})`;
+                    }
+                    
+                    return '-';
+                }
+            };
+
+            const textInput = document.querySelector('#textInput');
+            const cntWords = document.querySelector('#cntWords');
+            const cntSentences = document.querySelector('#cntSentences');
+            const cntChars = document.querySelector('#cntChars');
+            const cntSpaces = document.querySelector('#cntSpaces');
+            const topWordBox = document.querySelector('#topWord');
+            
+            const btnClear = document.querySelector('#btnClear');
+            const btnFormat = document.querySelector('#btnFormat');
+
+            textInput.addEventListener('input', (e) => {
+                let currentText = e.target.value;
+                let stats = textAnalyzer.getStats(currentText);
+
+                cntWords.innerText = stats.words;
+                cntSentences.innerText = stats.sentences;
+                cntChars.innerText = stats.characters;
+                cntSpaces.innerText = stats.spaces;
+                topWordBox.innerText = textAnalyzer.getTopWord(currentText);
+            });
+
+            btnClear.addEventListener('click', () => {
+                textInput.value = '';
+                cntWords.innerText = 0;
+                cntSentences.innerText = 0;
+                cntChars.innerText = 0;
+                cntSpaces.innerText = 0;
+                topWordBox.innerText = '-';
+            });
+
+            btnFormat.addEventListener('click', () => {
+                let currentText = textInput.value;
+                let cleaned = textAnalyzer.cleanText(currentText);
+                
+                textInput.value = cleaned;
+
+                let stats = textAnalyzer.getStats(cleaned);
+                cntWords.innerText = stats.words;
+                cntSentences.innerText = stats.sentences;
+                cntChars.innerText = stats.characters;
+                cntSpaces.innerText = stats.spaces;
+                topWordBox.innerText = textAnalyzer.getTopWord(cleaned);
+            });
+
+        });
+    </script>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="main-title">Дигитален текстов анализатор</h1>
+        
+        <div class="analyzer-row">
+            <div class="col-left">
+                <label for="textInput" class="form-label">Въведете вашия текст:</label>
+                <textarea id="textInput" placeholder="Започнете да пишете тук..."></textarea>
+                
+                <div class="btn-group">
+                    <button id="btnClear" class="btn btn-danger">Изчисти текста</button>
+                    <button id="btnFormat" class="btn btn-secondary">Изчисти интервалите</button>
+                </div>
+            </div>
+
+            <div class="col-right">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h6>Думи</h6>
+                        <div id="cntWords" class="stat-number">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h6>Изречения</h6>
+                        <div id="cntSentences" class="stat-number">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h6>Общо символи</h6>
+                        <div id="cntChars" class="stat-number">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h6>Брой интервали</h6>
+                        <div id="cntSpaces" class="stat-number">0</div>
+                    </div>
+                </div>
+                
+                <div class="top-word-card">
+                    <h5>Най-често използвана дума</h5>
+                    <div id="topWord" class="top-word-value">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-container">
+        <div class="api-header">
+            <h2>📋 API Документация</h2>
+            <p>Техническа спецификация на програмните функции в приложението</p>
+        </div>
+
+        <div class="section-title">Описание на софтуерния модул</div>
+        <p class="project-desc">
+            Дигиталният текстов анализатор е изграден като клиентско уеб приложение, капсулиращо своята бизнес логика в независимия JavaScript обект <code>textAnalyzer</code>. Алгоритмите обработват текстови низове в реално време, осигурявайки бързодействие без нужда от сървърен ресурс.
+        </p>
+
+        <div class="section-title">Спецификация на функциите</div>
+        <div class="api-functions">
+            
+            <div class="func-box">
+                <div class="func-name">getStats(text)</div>
+                <div class="func-desc">Изчислява количествените показатели на текста: брой символи, интервали, думи и изречения.</div>
+                <div class="param-badge">text : <span>string — суров входен текст</span></div>
+                <div class="return-text">&rarr; връща: object { characters, spaces, words, sentences }</div>
+            </div>
+
+            <div class="func-box" style="border-left-color: #198754;">
+                <div class="func-name">cleanText(text)</div>
+                <div class="func-desc">Премахва излишните последователни интервали и извършва зачистване (trim) на текста.</div>
+                <div class="param-badge">text : <span>string — текст за обработка</span></div>
+                <div class="return-text">&rarr; връща: string — пречистен текст с единични интервали</div>
+            </div>
+
+            <div class="func-box" style="border-left-color: #dc3545;">
+                <div class="func-name">getTopWord(text)</div>
+                <div class="func-desc">Елиминира пунктуацията, изолира думите над 3 символа и извежда най-често срещаната от тях с правилна граматическа форма.</div>
+                <div class="param-badge">text : <span>string — текст за филтриране</span></div>
+                <div class="return-text">&rarr; връща: string — "дума (брой път/пъти)" или "-"</div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
